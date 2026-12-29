@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="MI CAPITAL: control personal de ingresos, gastos, ahorro y dinero guardado.">
+<link rel="manifest" href="manifest.json">
+<title>MI CAPITAL</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--text:#f6f4ef;--muted:#aaa69d;--gold:#d6ad45;--line:#39342a;--danger:#e58a83;--good:#8fc49a}
+:root.light{color-scheme:light;--bg:#f5f4f0;--panel:#fff;--panel2:#eeeae1;--text:#181818;--muted:#666;--gold:#987018;--line:#ddd4c0;--danger:#b43e36;--good:#28753a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:22px 18px 14px;max-width:900px;margin:auto}h1{margin:0;color:var(--text);font-size:25px;letter-spacing:2px}header p{margin:5px 0;color:var(--muted);font-size:11px;letter-spacing:1.4px}.wrap{max-width:900px;margin:auto;padding:0 14px 40px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}.eyebrow{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.balance{font-size:32px;font-weight:750;margin:4px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:var(--panel2);border-radius:13px;padding:13px}.tile b{display:block;margin:6px 0 2px;font-size:19px}.muted,small{color:var(--muted)}nav{display:flex;gap:7px;overflow:auto;padding:5px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:11px;font-weight:600;white-space:nowrap;cursor:pointer}.tab.active,button.primary{background:var(--gold);color:#17130a;border-color:var(--gold)}button.danger{color:var(--danger)}section{display:none}section.active{display:block}h2{font-size:18px;margin:4px 0 12px}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}textarea{min-height:65px}form .row,.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.amount{font-weight:700;white-space:nowrap}.positive{color:var(--good)}.negative{color:var(--danger)}.gold{color:var(--gold)}.notice{background:var(--panel2);padding:11px;border-radius:10px;color:var(--muted);font-size:12px;margin:10px 0}.hidden{display:none!important}.empty{color:var(--muted);padding:12px 0}.pill{font-size:11px;color:var(--gold);border:1px solid var(--line);padding:3px 7px;border-radius:20px}.foot{font-size:11px;color:var(--muted);text-align:center;margin:24px 0}
+@media(min-width:650px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>MI CAPITAL <span class="gold">✦</span></h1><p>TU DINERO. TU CONTROL. TU FUTURO.</p></header>
+<div class="wrap">
+<nav id="nav">
+<button class="tab active" data-tab="inicio">Inicio</button><button class="tab" data-tab="movimientos">Movimientos</button><button class="tab" data-tab="lugares">Mis lugares</button><button class="tab" data-tab="custodia">Custodia</button><button class="tab" data-tab="metas">Metas</button><button class="tab" data-tab="ajustes">Ajustes</button>
+</nav>
+<section id="inicio" class="active">
+<div class="hero"><div class="eyebrow">Saldo registrado total</div><div class="balance" id="total">$0.00</div><div class="grid"><div class="tile"><span class="muted">Mi dinero</span><b id="personal">$0.00</b><small>Dinero propio disponible y guardado</small></div><div class="tile"><span class="muted">Bajo custodia</span><b id="held">$0.00</b><small>Dinero que conserva otra persona</small></div></div></div>
+<div class="grid three"><div class="tile"><span class="muted">Ingresos</span><b id="income">$0.00</b></div><div class="tile"><span class="muted">Gastos</span><b id="expense">$0.00</b></div><div class="tile"><span class="muted">Apartado en metas</span><b id="saved">$0.00</b></div></div>
+<div class="card"><h2>Acciones rápidas</h2><div class="actions"><button class="primary" onclick="showTab('movimientos');setType('ingreso')">＋ Ingreso</button><button onclick="showTab('movimientos');setType('gasto')">− Gasto</button><button onclick="showTab('lugares')">Guardar dinero en un lugar</button><button onclick="showTab('custodia')">Registrar custodia</button></div></div>
+<div class="card"><h2>Últimos movimientos</h2><div id="recent"></div></div>
+<div class="card"><h2>Resumen</h2><div class="notice">El saldo total suma tu dinero propio y el dinero bajo custodia. Mover efectivo entre lugares no cuenta como ingreso ni gasto.</div><div id="summary"></div></div>
+</section>
+<section id="movimientos">
+<div class="card"><h2>Registrar movimiento</h2>
+<form id="moveForm"><div class="row"><div><label>Tipo</label><select id="mType"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select></div><div><label>Cantidad (MXN)</label><input id="mAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div></div>
+<label>Concepto</label><input id="mConcept" required placeholder="Ej. regalo de mi abuelita, libro, transporte">
+<label>Categoría</label><select id="mCategory"></select><div id="customCatWrap" class="hidden"><label>Nombre de la categoría</label><input id="mCustomCat" placeholder="Escribe cuál es la categoría"></div>
+<div class="row"><div><label>Fecha</label><input id="mDate" type="date" required></div><div><label>Origen / destino</label><select id="mPocket"><option value="personal">Mi dinero</option><option value="custodia">Dinero bajo custodia</option></select></div></div>
+<label>Nota opcional</label><textarea id="mNote" placeholder="Detalles adicionales"></textarea><div class="actions"><button class="primary" type="submit">Guardar movimiento</button></div></form></div>
+<div class="card"><h2>Historial</h2><input id="search" placeholder="Buscar concepto o categoría"><div id="history"></div></div>
+</section>
+<section id="lugares">
+<div class="card"><h2>Mis lugares de dinero</h2><p class="muted">Registra dónde guardas tu efectivo para recordar dónde está. Evita anotar escondites demasiado específicos si alguien más puede abrir tu teléfono.</p>
+<form id="placeForm"><label>Nombre del lugar</label><select id="placePreset"><option>Cartera</option><option>Mochila</option><option>Alcancía</option><option>Cajón</option><option>Mueble de mi cuarto</option><option value="Otro">Otro</option></select><div id="placeOtherWrap" class="hidden"><label>¿Cuál otro lugar?</label><input id="placeOther" placeholder="Nombre del lugar"></div>
+<div class="row"><div><label>Cantidad que guardas (MXN)</label><input id="placeAmount" type="number" min="0" step=".01" required placeholder="0.00"></div><div><label>Fecha</label><input id="placeDate" type="date" required></div></div><label>Nota opcional</label><input id="placeNote" placeholder="Ej. efectivo para transporte"><div class="actions"><button class="primary">Guardar lugar</button></div></form></div>
+<div class="card"><h2>Dinero localizado</h2><div id="placesList"></div></div>
+</section>
+<section id="custodia">
+<div class="card"><h2>Dinero bajo custodia</h2><p class="muted">Registra dinero que te pertenece pero que conserva tu papá u otra persona de confianza.</p>
+<form id="custodyForm"><label>Movimiento</label><select id="cType"><option value="deposito">Agregar dinero a custodia</option><option value="entrega">Me entregaron dinero</option><option value="pago">Pagaron algo por mí</option><option value="correccion">Corrección de saldo</option></select>
+<div class="row"><div><label>Cantidad (MXN)</label><input id="cAmount" type="number" min="0.01" step=".01" required></div><div><label>Fecha</label><input id="cDate" type="date" required></div></div>
+<label>Concepto</label><input id="cConcept" required placeholder="Ej. parte de mi beca"><label>Nota opcional</label><input id="cNote" placeholder="Detalles"><div class="actions"><button class="primary">Guardar registro</button></div></form></div>
+<div class="card"><h2>Registro de custodia</h2><div id="custodyList"></div></div>
+</section>
+<section id="metas">
+<div class="card"><h2>Crear meta de ahorro</h2><form id="goalForm"><label>Nombre de la meta</label><input id="gName" required placeholder="Ej. Computadora"><div class="row"><div><label>Objetivo (MXN)</label><input id="gTarget" type="number" min=".01" step=".01" required></div><div><label>Ya apartado (MXN)</label><input id="gSaved" type="number" min="0" step=".01" value="0"></div></div><label>Fecha objetivo (opcional)</label><input id="gDate" type="date"><div class="actions"><button class="primary">Guardar meta</button></div></form></div><div class="card"><h2>Mis metas</h2><div id="goalsList"></div></div></section>
+<section id="ajustes">
+<div class="card"><h2>Preferencias</h2><label>Tema</label><select id="theme"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="system">Seguir el sistema</option></select><div class="actions"><button id="export">Descargar respaldo JSON</button><button id="csv">Exportar movimientos CSV</button><label class="tab" for="importFile">Restaurar respaldo JSON</label><input class="hidden" id="importFile" type="file" accept="application/json"></div></div>
+<div class="card"><h2>Privacidad y datos</h2><p class="muted">Los datos se guardan en el almacenamiento local de este navegador. No se envían a GitHub ni a una cuenta bancaria. Si borras los datos del navegador o cambias de dispositivo, puedes perderlos: descarga respaldos regularmente.</p><div class="notice">GitHub Pages publica los archivos de la aplicación, no tus movimientos. No subas respaldos JSON con datos personales al repositorio.</div><button class="danger" id="clear">Borrar todos los datos</button></div>
+</section>
+<div class="foot">MI CAPITAL · Versión 2.0 · Uso personal</div>
+</div>
+<script>
+const KEY='miCapital_v2_data';
+const cats=['Escuela','Transporte','Comida','Tecnología','Salud','Hogar','Ahorro','Regalo','Mascota','Entretenimiento','Otros'];
+const today=()=>new Date().toISOString().slice(0,10), money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{moves:[],places:[],custody:[],goals:[],customCats:[]}}catch{return {moves:[],places:[],custody:[],goals:[],customCats:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function sum(a){return a.reduce((s,x)=>s+(Number(x.amount)||0),0)}
+function custodyBalance(){return data.custody.reduce((s,x)=>s+(x.type==='deposito'?x.amount:x.type==='correccion'?x.amount:x.amount*-1),0)}
+function personalBalance(){return data.moves.reduce((s,x)=>s+(x.type==='ingreso'?x.amount:-x.amount),0)}
+function totalBalance(){return personalBalance()+custodyBalance()}
+function showTab(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
+function setType(t){document.getElementById('mType').value=t;showTab('movimientos')}
+function optionsCats(){let el=document.getElementById('mCategory');el.innerHTML='';[...new Set([...cats,...data.customCats])].forEach(c=>el.add(new Option(c,c)))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function item(title,sub,amount,cls=''){return `<div class="item"><div><b>${esc(title)}</b><br><small>${esc(sub)}</small></div><div class="amount ${cls}">${amount}</div></div>`}
+function render(){
+ const pb=personalBalance(), cb=custodyBalance();
+ document.getElementById('personal').textContent=money(pb);document.getElementById('held').textContent=money(cb);document.getElementById('total').textContent=money(pb+cb);
+ document.getElementById('income').textContent=money(sum(data.moves.filter(x=>x.type==='ingreso'))+sum(data.custody.filter(x=>x.type==='deposito')));
+ document.getElementById('expense').textContent=money(sum(data.moves.filter(x=>x.type==='gasto'))+sum(data.custody.filter(x=>x.type==='pago')));
+ document.getElementById('saved').textContent=money(sum(data.goals.map(x=>({amount:x.saved}))));
+ const all=[...data.moves.map(x=>({...x,kind:'move'})),...data.custody.map(x=>({...x,kind:'custody'}))].sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById('recent').innerHTML=all.slice(0,5).map(x=>item(x.concept,x.date+' · '+(x.category||'Custodia'),(x.type==='gasto'||x.type==='entrega'||x.type==='pago'?'-':'+')+money(x.amount),x.type==='gasto'||x.type==='entrega'||x.type==='pago'?'negative':'positive')).join('')||'<div class="empty">Todavía no hay movimientos.</div>';
+ document.getElementById('history').innerHTML=all.filter(x=>(x.concept+' '+(x.category||'')).toLowerCase().includes((document.getElementById('search').value||'').toLowerCase())).map(x=>item(x.concept,(x.date||'')+' · '+(x.category||'Custodia'),money(x.amount),x.type==='gasto'||x.type==='entrega'||x.type==='pago'?'negative':'positive')).join('')||'<div class="empty">No hay movimientos registrados.</div>';
+ document.getElementById('placesList').innerHTML=data.places.map((x,i)=>item(x.name,x.date+' · '+(x.note||'Efectivo guardado'),money(x.amount)+' <button onclick="removePlace('+i+')">Eliminar</button>')).join('')||'<div class="empty">Aún no has registrado lugares.</div>';
+ document.getElementById('custodyList').innerHTML=data.custody.map(x=>item(x.concept,x.date+' · '+x.type,money(x.amount))).join('')||'<div class="empty">No hay registros de custodia.</div>';
+ document.getElementById('goalsList').innerHTML=data.goals.map(x=>{let p=Math.min(100,Math.round(x.saved/x.target*100));return item(x.name, money(x.saved)+' de '+money(x.target)+' · '+p+'%',p+'%')}).join('')||'<div class="empty">Todavía no hay metas.</div>';
+ document.getElementById('summary').textContent='Saldo propio: '+money(pb)+' · Custodia: '+money(cb)+' · Total: '+money(pb+cb);
+}
+function removePlace(i){if(confirm('¿Eliminar este lugar?')){data.places.splice(i,1);save()}}
+document.getElementById('mDate').value=today();document.getElementById('placeDate').value=today();document.getElementById('cDate').value=today();optionsCats();
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById('mCategory').onchange=e=>document.getElementById('customCatWrap').classList.toggle('hidden',e.target.value!=='Otros');
+document.getElementById('moveForm').onsubmit=e=>{e.preventDefault();let cat=document.getElementById('mCategory').value;if(cat==='Otros'){cat=document.getElementById('mCustomCat').value.trim();if(!cat)return alert('Especifica la categoría.');if(!data.customCats.includes(cat))data.customCats.push(cat)}data.moves.push({type:mType.value,amount:Number(mAmount.value),concept:mConcept.value.trim(),category:cat,date:mDate.value,pocket:mPocket.value,note:mNote.value});e.target.reset();mDate.value=today();optionsCats();save();alert('Movimiento guardado.')};
+document.getElementById('placePreset').onchange=e=>placeOtherWrap.classList.toggle('hidden',e.target.value!=='Otro');
+document.getElementById('placeForm').onsubmit=e=>{e.preventDefault();let name=placePreset.value==='Otro'?placeOther.value.trim():placePreset.value;if(!name)return alert('Escribe el nombre del lugar.');data.places.push({name,amount:Number(placeAmount.value),date:placeDate.value,note:placeNote.value});e.target.reset();placeDate.value=today();placeOtherWrap.classList.add('hidden');save();alert('Lugar guardado.')};
+document.getElementById('custodyForm').onsubmit=e=>{e.preventDefault();data.custody.push({type:cType.value,amount:Number(cAmount.value),date:cDate.value,concept:cConcept.value.trim(),note:cNote.value});e.target.reset();cDate.value=today();save();alert('Registro de custodia guardado.')};
+document.getElementById('goalForm').onsubmit=e=>{e.preventDefault();data.goals.push({name:gName.value.trim(),target:Number(gTarget.value),saved:Number(gSaved.value)||0,date:gDate.value});e.target.reset();gSaved.value=0;save();alert('Meta guardada.')};
+document.getElementById('search').oninput=render;
+document.getElementById('theme').onchange=e=>{let v=e.target.value;localStorage.setItem('miCapitalTheme',v);applyTheme()};
+function applyTheme(){let v=localStorage.getItem('miCapitalTheme')||'dark';let light=v==='light'||(v==='system'&&matchMedia('(prefers-color-scheme:light)').matches);document.documentElement.classList.toggle('light',light);document.getElementById('theme').value=v}applyTheme();
+document.getElementById('export').onclick=()=>download('mi-capital-respaldo.json',JSON.stringify(data,null,2),'application/json');
+document.getElementById('csv').onclick=()=>{let rows=[['fecha','tipo','concepto','categoria','cantidad','origen_destino'],...data.moves.map(x=>[x.date,x.type,x.concept,x.category,x.amount,x.pocket])];download('mi-capital-movimientos.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+function download(n,c,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.moves||!d.places||!d.custody||!d.goals)throw Error();data=d;save();alert('Respaldo restaurado.')}catch{alert('El archivo no parece ser un respaldo válido.')}e.target.value=''};
+document.getElementById('clear').onclick=()=>{if(confirm('Esto borrará los datos guardados en este navegador. ¿Continuar?')){data={moves:[],places:[],custody:[],goals:[],customCats:[]};save()}};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
