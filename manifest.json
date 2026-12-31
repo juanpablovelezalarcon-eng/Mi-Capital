@@ -1,15 +1,23 @@
 {
-  "name": "MI CAPITAL 2.2",
+  "name": "MI CAPITAL",
   "short_name": "MI CAPITAL",
-  "start_url": "./index.html",
+  "description": "Tu dinero, organizado con claridad.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0e10",
-  "theme_color": "#101010",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0d0e10",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
