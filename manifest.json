@@ -1,12 +1,10 @@
 {
-  "name": "MI CAPITAL",
+  "name": "MI CAPITAL 2.2",
   "short_name": "MI CAPITAL",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#101010",
+  "background_color": "#0d0e10",
   "theme_color": "#101010",
-  "description": "Administra, organiza y ahorra.",
   "icons": [
     {
       "src": "icon.svg",
